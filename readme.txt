@@ -44,19 +44,19 @@ curl -X POST http://127.0.0.1:8000/api/auth/logout/ \
 =================================================================================
 
 curl -X POST "http://127.0.0.1:8000/api/content/create/" \
-     -H "Authorization: Token ac8cfdd3e3cf164fe4a98c6b19a8175e09ea4578" \
+     -H "Authorization: Token cc30e702e01e81cf869a8143ee366c66bda5c990" \
      -H "Content-Type: multipart/form-data" \
-     -F "rasm_1=@/home/gnomet17/Pictures/Screenshots/image_7.png" \
-     -F "rasm_2=@/home/gnomet17/Pictures/Screenshots/image_9.png" \
-     -F "rasm_3=@/home/gnomet17/Pictures/Screenshots/image_2.png" \
-     -F "rasm_4=@/home/gnomet17/Pictures/Screenshots/image_4.png" \
-     -F "passport_old_rasm=@/home/gnomet17/Pictures/Screenshots/image_3.png" \
-     -F "passport_orqa_rasm=@/home/gnomet17/Pictures/Screenshots/image_5.png" \
-     -F "guvohnoma_rasm=@/home/gnomet17/Pictures/Screenshots/image_8.png" \
+     -F "rasm_1=@/home/gnomet17/Pictures/Screenshots/image_1.png" \
+     -F "rasm_2=@/home/gnomet17/Pictures/Screenshots/image_1.png" \
+     -F "rasm_3=@/home/gnomet17/Pictures/Screenshots/image_1.png" \
+     -F "rasm_4=@/home/gnomet17/Pictures/Screenshots/image_1.png" \
+     -F "passport_old_rasm=@/home/gnomet17/Pictures/Screenshots/image_1.png" \
+     -F "passport_orqa_rasm=@/home/gnomet17/Pictures/Screenshots/image_1.png" \
+     -F "guvohnoma_rasm=@/home/gnomet17/Pictures/Screenshots/image_1.png" \
      -F "karta_raqam=8600123456789012" \
-     -F "elon_matni=E’lon 19: Chegirmalar faqat bugun!"
-     -F "shaxar=Mang`it"
-     -F "tuman=Amudaryo"
+     -F "elon_matni=E’lon 19: Chegirmalar faqat bugun!" \
+     -F "shaxar=Mang`it" \
+     -F "tuman=Amudaryo" 
 ==================================================================================
 
 ==================================================================================
