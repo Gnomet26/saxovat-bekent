@@ -41,7 +41,7 @@ INSTALLED_APPS = [
     'rest_framework.authtoken',
     'Users',
     'Elonlar',
-    'Xabarlar',
+    'Xizmatlar',
     'Utils',
 ]
 

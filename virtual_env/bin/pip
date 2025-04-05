@@ -1,4 +1,4 @@
-#!/home/gnomet17/Documents/prog/virtual_env/bin/python3
+#!/home/gnomet17/Documents/Saxovat-Backent-v2-main/virtual_env/bin/python3
 # -*- coding: utf-8 -*-
 import re
 import sys

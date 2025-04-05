@@ -24,7 +24,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/auth/', include('Users.urls')),
     path('api/content/', include('Elonlar.urls')),
-    path('api/message/', include('Xabarlar.urls')),
+    path('api/xizmat/', include('Xizmatlar.urls')),
     path('api/utils/', include('Utils.urls')),
 ]
 
