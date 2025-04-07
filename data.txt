@@ -1,0 +1,197 @@
+=========================================================================================
+
+data class ElonResponse(
+    val message: String? = null,
+    val elon_matni: List<String>? = null,
+    val shaxar: List<String>? = null,
+    val tuman: List<String>? = null,
+    val passport_old_rasm: List<String>? = null,
+    val passport_orqa_rasm: List<String>? = null,
+    val guvohnoma_rasm: List<String>? = null,
+    val karta_raqam: List<String>? = null
+)
+
+========================================================================================
+
+interface ApiInterface {
+
+    @Multipart
+    @POST("api/content/create/")
+    suspend fun createContent(
+        @Header("Authorization") token: String,
+
+        @Part rasm1: MultipartBody.Part,
+        @Part rasm2: MultipartBody.Part,
+        @Part rasm3: MultipartBody.Part,
+        @Part rasm4: MultipartBody.Part,
+        @Part passportOld: MultipartBody.Part,
+        @Part passportOrqa: MultipartBody.Part,
+        @Part guvohnoma: MultipartBody.Part,
+
+        @Part("karta_raqam") kartaRaqam: RequestBody,
+        @Part("elon_matni") elonMatni: RequestBody,
+        @Part("shaxar") shaxar: RequestBody,
+        @Part("tuman") tuman: RequestBody
+    ): CreateContentResponse
+}
+
+=========================================================================================
+
+class ContentRepository(private val api: ApiInterface) {
+
+    suspend fun sendContent(
+        token: String,
+        files: Map<String, File>,
+        kartaRaqam: String,
+        elonMatni: String,
+        shaxar: String,
+        tuman: String
+    ): CreateContentResponse {
+
+        fun File.toPart(key: String): MultipartBody.Part {
+            val reqFile = this.asRequestBody("image/*".toMediaTypeOrNull())
+            return MultipartBody.Part.createFormData(key, this.name, reqFile)
+        }
+
+        return api.createContent(
+            token = "Token $token",
+
+            rasm1 = files["rasm_1"]!!.toPart("rasm_1"),
+            rasm2 = files["rasm_2"]!!.toPart("rasm_2"),
+            rasm3 = files["rasm_3"]!!.toPart("rasm_3"),
+            rasm4 = files["rasm_4"]!!.toPart("rasm_4"),
+            passportOld = files["passport_old_rasm"]!!.toPart("passport_old_rasm"),
+            passportOrqa = files["passport_orqa_rasm"]!!.toPart("passport_orqa_rasm"),
+            guvohnoma = files["guvohnoma_rasm"]!!.toPart("guvohnoma_rasm"),
+
+            kartaRaqam = kartaRaqam.toRequestBody("text/plain".toMediaTypeOrNull()),
+            elonMatni = elonMatni.toRequestBody("text/plain".toMediaTypeOrNull()),
+            shaxar = shaxar.toRequestBody("text/plain".toMediaTypeOrNull()),
+            tuman = tuman.toRequestBody("text/plain".toMediaTypeOrNull())
+        )
+    }
+}
+
+=======================================================================================
+
+class ContentViewModel(private val repository: ContentRepository) : ViewModel() {
+
+    private val _response = MutableLiveData<String>()
+    val response: LiveData<String> = _response
+
+    fun uploadElon(request: ElonRequest, files: List<MultipartBody.Part>) {
+    viewModelScope.launch {
+        try {
+            val response = repository.uploadElon(request, files)
+            if (response.isSuccessful) {
+                val body = response.body()
+                body?.let {
+                    when {
+                        it.message != null -> {
+                            if (it.message.contains("muvofaqiyatli")) {
+                                _status.postValue("✅ ${it.message}")
+                            } else {
+                                _status.postValue("ℹ️ ${it.message}")
+                            }
+                        }
+                        else -> {
+                            val errors = StringBuilder("❗ Xatoliklar:\n")
+                            it.elon_matni?.let { e -> errors.append("elon_matni: ${e.joinToString()}\n") }
+                            it.shaxar?.let { e -> errors.append("shaxar: ${e.joinToString()}\n") }
+                            it.tuman?.let { e -> errors.append("tuman: ${e.joinToString()}\n") }
+                            it.passport_old_rasm?.let { e -> errors.append("passport_old_rasm: ${e.joinToString()}\n") }
+                            it.passport_orqa_rasm?.let { e -> errors.append("passport_orqa_rasm: ${e.joinToString()}\n") }
+                            it.guvohnoma_rasm?.let { e -> errors.append("guvohnoma_rasm: ${e.joinToString()}\n") }
+                            it.karta_raqam?.let { e -> errors.append("karta_raqam: ${e.joinToString()}\n") }
+                            _status.postValue(errors.toString())
+                        }
+                    }
+                }
+            } else {
+                _status.postValue("❌ Server xatolik: ${response.code()}")
+            }
+        } catch (e: Exception) {
+            _status.postValue("⚠️ Ulanishda xatolik: ${e.localizedMessage}")
+        }
+    }
+}
+
+
+============================================================================================
+
+object FileUtil {
+    fun from(context: Context, uri: Uri): File {
+        val inputStream = context.contentResolver.openInputStream(uri)
+        val file = File(context.cacheDir, "temp_${System.currentTimeMillis()}.jpg")
+        inputStream.use { input ->
+            FileOutputStream(file).use { output ->
+                input?.copyTo(output)
+            }
+        }
+        return file
+    }
+}
+
+============================================================================================
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var viewModel: ContentViewModel
+    private val fileUris = mutableMapOf<String, Uri>()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        viewModel = ViewModelProvider(this)[ContentViewModel::class.java]
+
+        // Fayllarni tanlash uchun tugmalar yozilgan deb faraz qilamiz (har bir rasm uchun)
+        // Masalan:
+        findViewById<Button>(R.id.btnPickRasm1).setOnClickListener {
+            pickImage("rasm_1")
+        }
+
+        findViewById<Button>(R.id.btnUpload).setOnClickListener {
+            uploadAll()
+        }
+
+        viewModel.response.observe(this) {
+            Toast.makeText(this, it, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun pickImage(key: String) {
+        val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+            type = "image/*"
+        }
+        startActivityForResult(intent, key.hashCode() and 0xffff)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (resultCode == RESULT_OK && data != null) {
+            val uri = data.data ?: return
+            val key = getKeyFromRequestCode(requestCode)
+            fileUris[key] = uri
+        }
+    }
+
+    private fun getKeyFromRequestCode(code: Int): String {
+        return fileUris.keys.firstOrNull { it.hashCode() and 0xffff == code } ?: ""
+    }
+
+    private fun uploadAll() {
+        val context = this
+        val files = fileUris.mapValues { FileUtil.from(context, it.value) }.toMutableMap()
+
+        val token = "cc30e702e01e81cf869a8143ee366c66bda5c990"
+        val kartaRaqam = "8600123456789012"
+        val elonMatni = "E’lon 19: Chegirmalar faqat bugun!"
+        val shaxar = "Mang`it"
+        val tuman = "Amudaryo"
+
+        viewModel.uploadData(token, files, kartaRaqam, elonMatni, shaxar, tuman)
+    }
+}
+
+=============================================================================================

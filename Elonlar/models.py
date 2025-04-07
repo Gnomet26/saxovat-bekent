@@ -25,8 +25,7 @@ class Elon(models.Model):
     passport_orqa_rasm = models.ImageField(upload_to='passport_orqa_rasm/')
     guvohnoma_rasm = models.ImageField(upload_to='guvohnoma_rasm/')
     karta_raqam = models.CharField(max_length=20)
-    shaxar = models.TextField()
-    tuman = models.TextField()
+    manzil = models.TextField()
 
     ism = models.CharField(max_length=20)
     familya = models.CharField(max_length=20)

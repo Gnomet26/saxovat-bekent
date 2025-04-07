@@ -11,6 +11,6 @@ from .models import UtilData
 @authentication_classes([])
 def get_data(request):
 
-    data = UtilData.objects.all()
-    serializer = ReadUtilDataSerializer(instance=data, many=True)
+    data = UtilData.objects.get()
+    serializer = ReadUtilDataSerializer(instance=data)
     return Response(serializer.data, status=status.HTTP_200_OK)

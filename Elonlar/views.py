@@ -35,14 +35,14 @@ def elon_get_me(request):
     if mening_elonim:
         serializer = ReadElonSerializer(instance=mening_elonim)
         return Response(serializer.data, status=status.HTTP_200_OK)
-    
+
     return Response({"message":"Xatolik, qayta urinib ko'ring"}, status=status.HTTP_400_BAD_REQUEST)
 
 @api_view(['GET'])
 @authentication_classes([])
 @permission_classes([AllowAny])
 def elon_get_all(request):
-    
+
     contents = Elon.objects.filter(is_verified = True).order_by('-created_at')
     paginator = ElonPagination()
     result_page = paginator.paginate_queryset(contents, request)
