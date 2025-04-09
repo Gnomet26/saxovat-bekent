@@ -33,7 +33,7 @@ class Elon(models.Model):
     passport_id = models.CharField(max_length=20)
 
     created_at = models.DateTimeField(default=timezone.now)
-    is_verified = models.BooleanField(default=False)
+    is_verified = models.BooleanField(default=False,blank=True, null=True)
 
     objects = ElonManager()
 

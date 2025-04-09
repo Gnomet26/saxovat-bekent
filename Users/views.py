@@ -36,6 +36,17 @@ def login(request):
         return Response(message, status=status.HTTP_201_CREATED)
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+
+@api_view(['POST'])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def is_create_content(request):
+    user = request.user
+    return Response({"message":user.is_create_content},status=status.HTTP_200_OK)
+
+    #return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
 @api_view(['POST'])
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated])

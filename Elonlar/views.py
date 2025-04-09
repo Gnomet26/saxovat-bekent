@@ -39,6 +39,16 @@ def elon_get_me(request):
     return Response({"message":"Xatolik, qayta urinib ko'ring"}, status=status.HTTP_400_BAD_REQUEST)
 
 @api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def is_verified_me(request):
+    mening_elonim = Elon.objects.filter(author = request.user).first()
+    if mening_elonim:
+        return Response({"message":mening_elonim.is_verified}, status = status.HTTP_200_OK)
+    return Response({"message":"elon not found"}, status=status.HTTP_404_NOT_FOUND)
+
+
+@api_view(['GET'])
 @authentication_classes([])
 @permission_classes([AllowAny])
 def elon_get_all(request):
