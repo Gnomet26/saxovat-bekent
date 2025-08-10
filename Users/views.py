@@ -6,6 +6,7 @@ from rest_framework import status
 from rest_framework.authtoken.models import Token
 from .serializers import RegisterSerializer, LoginSerializer, ReadUserSerializer
 from .models import CustomUser
+from Elonlar.models import Elon
 
 @api_view(['POST'])
 @authentication_classes([])
@@ -63,7 +64,7 @@ def logout(request):
 @permission_classes([AllowAny])
 def get_statistika(request):
 
-    yordam_oluvchilar = CustomUser.objects.filter(is_create_content=True).all().count()
-    yordam_beruvchilar = CustomUser.objects.filter(is_create_content=False).all().count()
+    yordam_oluvchilar = Elon.objects.filter(is_verified=True).all().count()
+    yordam_beruvchilar = CustomUser.objects.all().count() - yordam_oluvchilar
 
     return Response({"yordam_oluvchilar":yordam_oluvchilar, "yordam_beruvchilar":yordam_beruvchilar}, status=status.HTTP_200_OK)
